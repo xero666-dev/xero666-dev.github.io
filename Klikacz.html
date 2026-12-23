@@ -1,0 +1,416 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Strona</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;600;800&display=swap">
+<style>
+:root{color-scheme:light dark;
+  --bg:light-dark(#ffc821,#2a2004);--ink:light-dark(#1d1603,#ffe9a8);
+  --panel:light-dark(#1d1603,#120d01);--on-panel:#fff4d1;
+  --shop:light-dark(#fff,#1a1402);--pale:light-dark(#fff0c2,#3a2e0c);
+  --red:#dc1f26;--red-dark:#8d0c14;--yellow:#ffc821;--dark:#1d1603}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{height:100%}body{min-height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Rubik,system-ui,sans-serif;overflow-x:clip}
+h1,h2,p{margin:0}
+h1{font-size:clamp(32px,7vw,52px);line-height:1.05;font-weight:800;text-wrap:balance}
+h2{font-size:24px;line-height:1.2;font-weight:800}
+.wrap{width:100%;max-width:820px;margin:0 auto;padding-inline:16px}
+.band{padding-block:clamp(24px,4vw,40px)}
+button{font:inherit;font-weight:600;cursor:pointer;touch-action:manipulation}
+button:focus-visible{outline:3px solid currentColor;outline-offset:3px}
+[aria-disabled=true]{cursor:default}
+.bar{height:10px;border-radius:5px;overflow:hidden}
+.bar i{display:block;height:100%;width:0;border-radius:5px;transition:width .1s linear}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.top h1{text-align:center;margin-bottom:clamp(20px,4vw,32px)}
+.machine{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:clamp(16px,5vw,48px);align-items:center;
+  background:var(--panel);color:var(--on-panel);border-radius:28px;padding:clamp(18px,5vw,44px)}
+.socket{position:relative;aspect-ratio:1;border-radius:50%;background:#3b3220;padding:7%}
+#push{display:block;width:100%;height:92%;border:0;border-radius:50%;color:#fff;font-size:clamp(17px,4.4vw,30px);font-weight:800;
+  background:radial-gradient(circle at 38% 26%,#ff6a5e,var(--red) 58%);box-shadow:0 clamp(8px,2vw,16px) 0 var(--red-dark);
+  transition:transform .06s,box-shadow .06s;user-select:none;-webkit-user-select:none;-webkit-tap-highlight-color:transparent}
+#push:active{transform:translateY(clamp(6px,1.6vw,13px));box-shadow:0 2px 0 var(--red-dark)}
+#push:focus-visible{outline-color:#fff}
+.pop{position:absolute;top:8%;white-space:nowrap;font-size:24px;font-weight:800;pointer-events:none;transform:translateX(-50%);animation:pop .6s ease-out forwards}
+.pop.lucky{font-size:clamp(18px,5vw,32px);color:var(--yellow);animation-duration:1s}
+@keyframes pop{from{transform:translate(-50%,0)}to{transform:translate(-50%,-60px);opacity:0}}
+.counter{container-type:inline-size}
+#digits{display:flex;gap:3px;font-size:min(calc(118cqi / var(--n)),76px);font-weight:800;line-height:1}
+#digits span{flex:1;padding:.22em 0;text-align:center;border-radius:.12em;color:var(--dark);
+  background:linear-gradient(#fff4d1 50%,#e9d9a4 50%)}
+#caption{margin:12px 0;font-size:clamp(16px,2.6vw,20px);line-height:1.3;font-weight:600}
+#combo{margin-bottom:4px;font-size:15px;font-weight:600}
+.counter .bar{background:#3b3220}.counter .bar i{background:var(--yellow)}
+#stats{margin-top:12px;font-size:15px;line-height:1.4;color:#e5d5a0}
+#stats span{display:block}
+</style>
+<main class="band"><div class="top wrap">
+  <h1>Każde kliknięcie zabija 1 dziecko z afryki!</h1>
+  <div class="machine">
+    <div class="socket" id="socket"><button id="push" type="button">Klik!</button></div>
+    <div class="counter">
+      <div id="digits" role="img"></div>
+      <p id="caption">Tyle dzieci z afryki nie żyje:</p>
+      <p id="combo"></p>
+      <div class="bar"><i id="comboBar"></i></div>
+      <p id="stats"><span id="perClick"></span><span id="perSec"></span><span id="real"></span></p>
+    </div>
+  </div>
+</div></main>
+
+<style>
+.shop{background:var(--shop)}
+.shop-head{display:flex;flex-wrap:wrap;gap:4px 24px;justify-content:space-between;align-items:baseline}
+#money{font-size:24px;font-weight:800}
+#boosters{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:18px 0 12px}
+#upgrades{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(280px,100%),1fr));gap:12px;margin-bottom:18px}
+.buy{border:0;border-radius:18px;background:var(--yellow);color:var(--dark)}
+.buy:hover{background:#ffd85c}
+.buy:focus-visible{outline-color:var(--red)}
+.buy[aria-disabled=true]{background:var(--pale);color:var(--ink)}
+.buy.owned{background:var(--panel);color:var(--on-panel)}
+.booster{display:grid;justify-items:center;gap:2px;padding:18px 6px}
+.booster b{font-size:clamp(36px,10vw,64px);line-height:1;font-weight:800}
+.upgrade{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 12px;padding:14px 18px;text-align:start;align-items:center}
+.upgrade b{font-size:19px;font-weight:800}
+.upgrade small{font-size:15px;font-weight:400;line-height:1.35}
+.upgrade span{grid-column:2;grid-row:1/3;font-size:19px;font-weight:800}
+.note{font-size:15px}
+</style>
+<section class="shop band"><div class="wrap">
+  <div class="shop-head">
+    <h2>Sklep z boosterami</h2>
+    <p>Na koncie: <span id="money"></span></p>
+  </div>
+  <div id="boosters"></div>
+  <div id="upgrades"></div>
+</div></section>
+
+<style>
+.rebirth{background:var(--red);color:#fff}
+.rebirth .wrap{display:grid;gap:16px}
+.jump{display:flex;flex-wrap:wrap;gap:4px 28px;align-items:baseline}
+.jump strong{font-size:clamp(40px,11vw,68px);line-height:1;font-weight:800}
+.rebirth .bar{height:16px;border-radius:8px;background:var(--red-dark)}
+.rebirth .bar i{background:var(--yellow);border-radius:8px}
+#rebirth{min-height:56px;padding:0 28px;border:0;border-radius:14px;background:var(--yellow);color:var(--dark);font-size:19px;font-weight:800;justify-self:start}
+#rebirth[aria-disabled=true]{background:var(--red-dark);color:#fff}
+@media(max-width:600px){#rebirth{justify-self:stretch}}
+</style>
+<section class="rebirth band"><div class="wrap">
+  <h2>Rebirth</h2>
+  <p>Zaczynasz od zera, ale ze stałym mnożnikiem na każde kliknięcie. Im więcej masz na liczniku, tym większy bonus dostajesz.</p>
+  <p class="jump"><span>Teraz <strong id="bonusNow"></strong></span><span>Po rebirthcie <strong id="bonusNext"></strong></span></p>
+  <div><div class="bar"><i id="rebirthBar"></i></div><p id="rebirthInfo" class="note"></p></div>
+  <button id="rebirth" type="button">Zrób rebirth</button>
+</div></section>
+
+<style>
+.badges{padding-bottom:88px}
+.badges h2{margin-bottom:16px}
+#badges{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin:0;padding:0;list-style:none}
+#badges li{padding:14px;border-radius:16px;border:2px dashed currentColor;font-size:15px;line-height:1.35}
+#badges b{display:block;margin-bottom:2px;font-size:17px;font-weight:800}
+#badges .got{border:2px solid var(--panel);background:var(--panel);color:var(--on-panel)}
+#badges .got b{color:var(--yellow)}
+@media(max-width:600px){#badges{grid-template-columns:repeat(2,minmax(0,1fr))}}
+</style>
+<section class="badges band"><div class="wrap">
+  <h2>Osiągnięcia: <span id="badgeCount"></span></h2>
+  <ul id="badges"></ul>
+</div></section>
+
+<style>
+#toast{position:fixed;z-index:5;left:50%;bottom:16px;width:min(560px,calc(100% - 32px));transform:translateX(-50%);pointer-events:none}
+#notice{padding:14px 18px;border-radius:14px;background:var(--dark);color:#fff4d1;border:2px solid var(--yellow);font-weight:600}
+dialog{width:min(400px,calc(100% - 32px));padding:24px;border:0;border-radius:22px;background:var(--shop);color:var(--ink)}
+dialog::backdrop{background:#0009}
+dialog p{margin:10px 0 20px}
+.actions{display:grid;gap:10px}
+.actions button{min-height:50px;border-radius:12px;border:2px solid currentColor;background:none;color:inherit}
+.actions #yes{background:var(--red);border-color:var(--red);color:#fff}
+</style>
+<div id="toast" role="status"><p id="notice" hidden></p></div>
+<dialog id="dialog" aria-labelledby="dTitle" aria-describedby="dText">
+  <h2 id="dTitle"></h2>
+  <p id="dText"></p>
+  <div class="actions">
+    <button id="yes" type="button"></button>
+    <button id="no" type="button">Anuluj</button>
+  </div>
+</dialog>
+
+<script>
+{
+  // ---- Ustawienia: tu balansujesz grę ----
+  const START_MONEY = 50;
+  const BOOSTERS = [
+    { mult: 2,  price: 50 },
+    { mult: 5,  price: 400 },
+    { mult: 10, price: 4000 },
+  ];
+  // Cena kolejnego poziomu = price * growth^poziom
+  const UPGRADES = [
+    { id: 'auto', name: 'Autoklikacz', price: 100, growth: 1.6, max: Infinity,
+      info: lvl => lvl > 1 ? `Sam klika ${lvl} razy na sekundę` : 'Sam klika raz na sekundę' },
+    { id: 'luck', name: 'Szczęśliwy klik', price: 150, growth: 1.8, max: 9,
+      info: lvl => `${luckChance(lvl)}% szans na klik ×${LUCKY_MULT}` },
+  ];
+  const LUCKY_MULT = 10;
+  const COMBO_FULL = 40;        // tyle szybkich klików daje pełne combo (×2)
+  const REBIRTH_BASE = 10000;   // tyle na liczniku odblokowuje pierwsze +0,1
+  const SAVE_KEY = 'klikacz';
+
+  const luckChance = lvl => 2 + 2 * lvl;
+
+  const BADGES = [
+    { id: 'c100',   name: 'Rozgrzewka',     info: 'Kliknij 100 razy',              ok: s => s.clicks >= 100 },
+    { id: 'c1000',  name: 'Palec ze stali', info: 'Kliknij 1000 razy',             ok: s => s.clicks >= 1000 },
+    { id: 'first',  name: 'Klient',         info: 'Kup pierwszy booster',          ok: s => s.bought.length > 0 },
+    { id: 'all',    name: 'Komplet',        info: 'Miej wszystkie boostery naraz', ok: s => s.bought.length === BOOSTERS.length },
+    { id: 'combo',  name: 'W rytmie',       info: 'Dobij combo do ×2',             ok: () => streak >= COMBO_FULL },
+    { id: 'lucky',  name: 'Fart',           info: 'Traf szczęśliwy klik',          ok: s => s.lucky > 0 },
+    { id: 'rebirth',name: 'Odrodzony',      info: 'Zrób pierwszy rebirth',         ok: s => s.rebirths > 0 },
+    { id: 'mln',    name: 'Milioner',       info: 'Miej milion na liczniku',       ok: s => s.count >= 1e6 },
+  ];
+
+  // ---- Stan gry ----
+  // run() = to, co kasuje rebirth. Reszta zostaje na zawsze.
+  const run = () => ({ count: 0, money: START_MONEY, bought: [], auto: 0, luck: 0 });
+  let state = { ...run(), clicks: 0, lucky: 0, bonus: 1, rebirths: 0, badges: [] };
+  try {
+    const saved = JSON.parse(localStorage.getItem(SAVE_KEY));
+    if (saved) {
+      // Zapis z poprzedniej wersji nie miał pola money, tylko start z $1000
+      if (saved.money === undefined) {
+        const oldPrice = { 2: 50, 5: 200, 10: 500 };
+        saved.money = saved.bought.reduce((m, b) => m - oldPrice[b], 1000);
+      }
+      state = { ...state, ...saved };
+    }
+  } catch { /* brak zapisu albo localStorage zablokowany */ }
+
+  let streak = 0;      // długość serii szybkich klików
+  let lastClick = 0;
+
+  const $ = id => document.getElementById(id);
+  const round2 = n => Math.round(n * 100) / 100;
+  const compact = new Intl.NumberFormat('pl-PL', { notation: 'compact', maximumFractionDigits: 2 });
+  const fmt = n => n >= 1e6 ? compact.format(n) : Math.floor(n).toLocaleString('pl-PL');
+  const fmtDec = n => n >= 1000 ? fmt(n) : n.toLocaleString('pl-PL', { maximumFractionDigits: 2 });
+
+  // ---- Matematyka ----
+  const power = () => round2(state.bought.reduce((a, b) => a * b, 1) * state.bonus);
+  const combo = () => 1 + Math.min(streak, COMBO_FULL) / COMBO_FULL;
+  const priceOf = u => Math.round(u.price * u.growth ** state[u.id]);
+  // Pierwiastek: +0,1 przy 10 tys., +0,2 przy 40 tys., +0,3 przy 90 tys., +1 przy milionie
+  const rebirthSteps = () => Math.floor(Math.sqrt(state.count / REBIRTH_BASE));
+  const nextBonus = () => round2(state.bonus + rebirthSteps() / 10);
+
+  function earn(n) {
+    state.count = round2(state.count + n);
+    state.money = round2(state.money + n);
+  }
+
+  // ---- Budowa list (raz). Potem tylko podmieniam teksty, bo wymiana
+  //      całych przycisków w trakcie kliknięcia gubiłaby kliknięcia. ----
+  $('boosters').innerHTML = BOOSTERS.map((b, i) =>
+    `<button class="buy booster" id="booster-${b.mult}" type="button" data-i="${i}"><b>×${b.mult}</b><span></span></button>`).join('');
+  $('upgrades').innerHTML = UPGRADES.map((u, i) =>
+    `<button class="buy upgrade" id="up-${u.id}" type="button" data-i="${i}"><b></b><small></small><span></span></button>`).join('');
+  $('badges').innerHTML = BADGES.map(b =>
+    `<li id="badge-${b.id}"><b>${b.name}</b>${b.info}</li>`).join('');
+
+  // ---- Rysowanie ----
+  function set(el, text) { if (el.textContent !== text) el.textContent = text; }
+
+  let lastDigits = '';
+  function render() {
+    const big = state.count >= 1e9;
+    const text = big ? fmt(state.count).replace(/\s/g, '') : String(Math.floor(state.count)).padStart(5, '0');
+    if (text !== lastDigits) {
+      lastDigits = text;
+      $('digits').style.setProperty('--n', text.length + (big ? 2 : 0));
+      $('digits').innerHTML = [...text].map(d => `<span>${d}</span>`).join('');
+      $('digits').setAttribute('aria-label', fmt(state.count));
+    }
+    set($('combo'), `Combo ×${combo().toLocaleString('pl-PL', { maximumFractionDigits: 1 })}`);
+    $('comboBar').style.width = (combo() - 1) * 100 + '%';
+    set($('perClick'), `Co jedno kliknięcie zgonów: +${fmtDec(power())}`);
+    set($('perSec'), state.auto ? `Co sekundę zgonów: +${fmtDec(power() * state.auto)}` : '');
+    set($('real'), `Tyle zgineło małych murzynów z twojej ręki: ${fmt(state.clicks)}`);
+
+    set($('money'), '$' + fmt(state.money));
+    for (const b of BOOSTERS) {
+      const el = $('booster-' + b.mult), owned = state.bought.includes(b.mult);
+      el.classList.toggle('owned', owned);
+      el.setAttribute('aria-disabled', owned || state.money < b.price);
+      set(el.lastElementChild, owned ? 'Działa' : '$' + fmt(b.price));
+    }
+    for (const u of UPGRADES) {
+      const el = $('up-' + u.id), lvl = state[u.id], full = lvl >= u.max;
+      el.classList.toggle('owned', full);
+      el.setAttribute('aria-disabled', full || state.money < priceOf(u));
+      set(el.children[0], lvl ? `${u.name}, poziom ${lvl}` : u.name);
+      set(el.children[1], u.info(lvl));
+      set(el.children[2], full ? 'Maks' : '$' + fmt(priceOf(u)));
+    }
+
+    const k = rebirthSteps(), from = REBIRTH_BASE * k ** 2, to = REBIRTH_BASE * (k + 1) ** 2;
+    set($('bonusNow'), '×' + fmtDec(state.bonus));
+    set($('bonusNext'), '×' + fmtDec(k ? nextBonus() : round2(state.bonus + 0.1)));
+    $('rebirthBar').style.width = (state.count - from) / (to - from) * 100 + '%';
+    set($('rebirthInfo'), k
+      ? `Do kolejnego +0,1 brakuje ${fmt(Math.ceil(to - state.count))}. Rebirthy: ${state.rebirths}.`
+      : `Odblokuje się przy ${fmt(to)} na liczniku. Rebirthy: ${state.rebirths}.`);
+    $('rebirth').setAttribute('aria-disabled', !k);
+
+    for (const b of BADGES) {
+      if (!state.badges.includes(b.id) && b.ok(state)) {
+        state.badges.push(b.id);
+        if (ready) notify(`Osiągnięcie: ${b.name}`);
+      }
+      $('badge-' + b.id).classList.toggle('got', state.badges.includes(b.id));
+    }
+    set($('badgeCount'), `${state.badges.length} z ${BADGES.length}`);
+  }
+
+  function save() {
+    try { localStorage.setItem(SAVE_KEY, JSON.stringify(state)); } catch {}
+  }
+
+  // ---- Komunikaty: kolejka, żeby jeden nie zjadał drugiego ----
+  const queue = [];
+  let showing = false, timer = 0;
+  function notify(text) { queue.push(text); if (!showing) nextNotice(); }
+  // Od razu, zamiast tego, co właśnie widać (np. brak kasy przy wielu kliknięciach)
+  function notifyNow(text) { clearTimeout(timer); queue.unshift(text); nextNotice(); }
+  function nextNotice() {
+    const text = queue.shift();
+    showing = !!text;
+    $('notice').hidden = !text;
+    if (!text) return;
+    $('notice').textContent = text;
+    timer = setTimeout(nextNotice, 3200);
+  }
+
+  // ---- Okno potwierdzenia ----
+  let onYes = null;
+  function ask(title, text, yesLabel, action) {
+    $('dTitle').textContent = title;
+    $('dText').textContent = text;
+    $('yes').textContent = yesLabel;
+    onYes = action;
+    $('dialog').showModal();
+  }
+  $('yes').addEventListener('click', () => { $('dialog').close(); onYes(); });
+  $('no').addEventListener('click', () => $('dialog').close());
+
+  // ---- Klikanie ----
+  function pop(text, lucky) {
+    const el = document.createElement('span');
+    el.className = lucky ? 'pop lucky' : 'pop';
+    el.textContent = text;
+    el.style.left = lucky ? '50%' : 30 + Math.random() * 40 + '%';
+    el.setAttribute('aria-hidden', 'true');
+    $('socket').append(el);
+    setTimeout(() => el.remove(), lucky ? 1000 : 600);
+  }
+
+  $('push').addEventListener('click', () => {
+    state.clicks++;
+    streak = Math.min(streak + 1, COMBO_FULL);
+    lastClick = performance.now();
+    const lucky = Math.random() * 100 < luckChance(state.luck);
+    const gain = round2(power() * combo() * (lucky ? LUCKY_MULT : 1));
+    if (lucky) state.lucky++;
+    earn(gain);
+    pop((lucky ? 'Fart! +' : '+') + fmtDec(gain), lucky);
+    render();
+    save();
+  });
+  // Przytrzymany Enter nie może klikać sam, od tego jest autoklikacz
+  $('push').addEventListener('keydown', e => { if (e.repeat && e.key === 'Enter') e.preventDefault(); });
+
+  // ---- Pętla: autoklikacz i opadanie combo ----
+  let last = performance.now();
+  setInterval(() => {
+    const now = performance.now(), dt = Math.min((now - last) / 1000, 3600);
+    last = now;
+    if (state.auto) earn(power() * state.auto * dt);
+    if (streak && now - lastClick > 700) streak = Math.max(0, streak - 25 * dt);
+    render();
+  }, 100);
+  setInterval(save, 5000);
+  addEventListener('pagehide', save);
+
+  // ---- Zakupy ----
+  const missing = price => notifyNow(`Brakuje Ci $${fmt(Math.ceil(price - state.money))}.`);
+
+  $('boosters').addEventListener('click', e => {
+    const btn = e.target.closest('.booster');
+    if (!btn) return;
+    const b = BOOSTERS[btn.dataset.i];
+    if (state.bought.includes(b.mult)) return;
+    if (state.money < b.price) return missing(b.price);
+    ask(
+      `Kupujesz booster ×${b.mult}`,
+      `Czy akceptujesz płatność $${fmt(b.price)}? Na koncie masz $${fmt(state.money)}.`,
+      `Akceptuję, płacę $${fmt(b.price)}`,
+      () => {
+        state.money = round2(state.money - b.price);
+        state.bought.push(b.mult);
+        notify(`Pobrano $${fmt(b.price)} z konta. Booster ×${b.mult} działa.`);
+        render();
+        save();
+      }
+    );
+  });
+
+  $('upgrades').addEventListener('click', e => {
+    const btn = e.target.closest('.upgrade');
+    if (!btn) return;
+    const u = UPGRADES[btn.dataset.i], price = priceOf(u);
+    if (state[u.id] >= u.max) return;
+    if (state.money < price) return missing(price);
+    state.money = round2(state.money - price);
+    state[u.id]++;
+    render();
+    save();
+  });
+
+  // ---- Rebirth ----
+  $('rebirth').addEventListener('click', () => {
+    if (!rebirthSteps()) return notifyNow(`Rebirth odblokuje się przy ${fmt(REBIRTH_BASE)} na liczniku.`);
+    ask(
+      'Robisz rebirth?',
+      `Stracisz licznik, dolary, boostery i ulepszenia. Każde kliknięcie będzie na stałe liczone ×${fmtDec(nextBonus())}. Osiągnięcia zostają.`,
+      'Tak, zaczynam od nowa',
+      () => {
+        const bonus = nextBonus();
+        state = { ...state, ...run(), bonus, rebirths: state.rebirths + 1 };
+        streak = 0;
+        notify(`Rebirth numer ${state.rebirths}. Zaczynasz z mnożnikiem ×${fmtDec(bonus)}.`);
+        render();
+        save();
+        scrollTo(0, 0);
+      }
+    );
+  });
+
+  let ready = false;   // przy starcie nie pokazuj starych osiągnięć jako nowych
+  render();
+  ready = true;
+}
+</script>
+</body>
+</html>
